@@ -1,0 +1,432 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>YashThankYou - Express Gratitude in Style</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap');
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Poppins', sans-serif;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+        
+        .spark {
+            position: absolute;
+            width: 4px;
+            height: 4px;
+            background: #fff;
+            border-radius: 50%;
+            pointer-events: none;
+            animation: sparkle 2s linear infinite;
+            opacity: 0;
+        }
+        
+        @keyframes sparkle {
+            0% {
+                transform: translate(0, 0) scale(0);
+                opacity: 1;
+            }
+            100% {
+                transform: translate(var(--tx), var(--ty)) scale(1);
+                opacity: 0;
+            }
+        }
+        
+        .btn-glow {
+            background: linear-gradient(45deg, #ff6b6b, #ee5a24, #ff9ff3, #f368e0);
+            background-size: 300% 300%;
+            animation: gradientShift 3s ease infinite;
+            border: none;
+            transition: transform 0.3s ease;
+        }
+        
+        @keyframes gradientShift {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+        
+        .btn-glow:hover {
+            transform: translateY(-2px) scale(1.05);
+            box-shadow: 0 10px 25px rgba(255, 107, 107, 0.4);
+        }
+        
+        .notification-bell {
+            animation: ring 2s infinite;
+        }
+        
+        @keyframes ring {
+            0%, 100% { transform: rotate(0); }
+            10%, 30%, 50%, 70%, 90% { transform: rotate(10deg); }
+            20%, 40%, 60%, 80% { transform: rotate(-10deg); }
+        }
+        
+        .floating-element {
+            animation: float 6s ease-in-out infinite;
+        }
+        
+        @keyframes float {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-20px); }
+        }
+        
+        .modal {
+            animation: modalFadeIn 0.3s ease-out;
+        }
+        
+        @keyframes modalFadeIn {
+            from { opacity: 0; transform: scale(0.9) translateY(-20px); }
+            to { opacity: 1; transform: scale(1) translateY(0); }
+        }
+        
+        .pulse-ring {
+            animation: pulse 2s infinite;
+        }
+        
+        @keyframes pulse {
+            0% { box-shadow: 0 0 0 0 rgba(255, 107, 107, 0.7); }
+            70% { box-shadow: 0 0 0 20px rgba(255, 107, 107, 0); }
+            100% { box-shadow: 0 0 0 0 rgba(255, 107, 107, 0); }
+        }
+    </style>
+</head>
+<body class="relative overflow-hidden">
+    <!-- Spark background effect -->
+    <div id="spark-container" class="fixed inset-0 pointer-events-none"></div>
+
+    <!-- Navigation -->
+    <nav class="bg-white/10 backdrop-blur-md border-b border-white/20 fixed w-full z-50">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between items-center h-16">
+                <div class="flex items-center">
+                    <div class="text-white text-2xl font-bold">YashThankYou</div>
+                </div>
+                
+                <div class="hidden md:flex items-center space-x-4">
+                    <button class="text-white hover:text-pink-200 transition-colors relative">
+                        <i class="fas fa-bell notification-bell"></i>
+                        <span class="absolute -top-1 -right-1 bg-red-500 text-white text-xs rounded-full w-4 h-4 flex items-center justify-center">3</span>
+                    </button>
+                    <button class="text-white hover:text-pink-200 transition-colors">
+                        <i class="fas fa-comment"></i>
+                    </button>
+                    <button class="text-white hover:text-pink-200 transition-colors">
+                        <i class="fas fa-share-alt"></i>
+                    </button>
+                    <button class="text-white hover:text-pink-200 transition-colors">
+                        <i class="fas fa-heart"></i>
+                    </button>
+                </div>
+                
+                <div class="flex items-center space-x-2">
+                    <button onclick="showLoginModal()" class="bg-white/20 hover:bg-white/30 text-white px-4 py-2 rounded-lg transition-colors">
+                        Login
+                    </button>
+                    <button onclick="showSignupModal()" class="btn-glow text-white px-6 py-2 rounded-lg">
+                        Sign Up
+                    </button>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Hero Section -->
+    <section class="min-h-screen flex items-center justify-center pt-16 px-4">
+        <div class="text-center text-white max-w-4xl">
+            <h1 class="text-5xl md:text-7xl font-bold mb-6 floating-element">
+                Spread Gratitude
+                <span class="bg-gradient-to-r from-pink-400 to-yellow-400 bg-clip-text text-transparent">
+                    Beautifully
+                </span>
+            </h1>
+            <p class="text-xl md:text-2xl mb-8 opacity-90">
+                Create stunning thank you messages, share appreciation, and connect with gratitude.
+            </p>
+            
+            <div class="flex flex-col sm:flex-row gap-4 justify-center items-center mb-12">
+                <button onclick="showSignupModal()" class="btn-glow text-white px-8 py-4 rounded-xl text-lg font-semibold transform hover:scale-105 transition-transform">
+                    Get Started Free
+                    <i class="fas fa-arrow-right ml-2"></i>
+                </button>
+                
+                <button onclick="playThankYouSound()" class="bg-white/10 hover:bg-white/20 text-white px-8 py-4 rounded-xl text-lg font-semibold border-2 border-white/20 transition-all group">
+                    <i class="fas fa-volume-up mr-2"></i>
+                    Thank You Sound
+                </button>
+            </div>
+
+            <div class="grid md:grid-cols-3 gap-6 mb-16">
+                <div class="bg-white/10 backdrop-blur-sm rounded-xl p-6 transform hover:scale-105 transition-transform">
+                    <i class="fas fa-camera text-3xl text-pink-400 mb-4"></i>
+                    <h3 class="text-xl font-semibold mb-2">Photo Sharing</h3>
+                    <p class="opacity-80">Share gratitude moments with photos</p>
+                </div>
+                
+                <div class="bg-white/10 backdrop-blur-sm rounded-xl p-6 transform hover:scale-105 transition-transform">
+                    <i class="fas fa-video text-3xl text-blue-400 mb-4"></i>
+                    <h3 class="text-xl font-semibold mb-2">Live Video</h3>
+                    <p class="opacity-80">Express thanks in real-time</p>
+                </div>
+                
+                <div class="bg-white/10 backdrop-blur-sm rounded-xl p-6 transform hover:scale-105 transition-transform">
+                    <i class="fab fa-github text-3xl text-purple-400 mb-4"></i>
+                    <h3 class="text-xl font-semibold mb-2">GitHub Integration</h3>
+                    <p class="opacity-80">Connect with developer community</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Features Section -->
+    <section class="py-20 px-4 bg-white/5">
+        <div class="max-w-6xl mx-auto">
+            <h2 class="text-4xl font-bold text-white text-center mb-16">Amazing Features</h2>
+            
+            <div class="grid md:grid-cols-2 lg:grid-cols-4 gap-8">
+                <div class="text-center text-white p-6 bg-white/10 rounded-xl hover:bg-white/20 transition-colors">
+                    <div class="w-16 h-16 bg-pink-500 rounded-full flex items-center justify-center mx-auto mb-4">
+                        <i class="fas fa-upload text-2xl"></i>
+                    </div>
+                    <h3 class="text-xl font-semibold mb-2">Easy Upload</h3>
+                    <p class="opacity-80">Upload photos and videos seamlessly</p>
+                </div>
+                
+                <div class="text-center text-white p-6 bg-white/10 rounded-xl hover:bg-white/20 transition-colors">
+                    <div class="w-16 h-16 bg-blue-500 rounded-full flex items-center justify-center mx-auto mb-4">
+                        <i class="fas fa-microphone text-2xl"></i>
+                    </div>
+                    <h3 class="text-xl font-semibold mb-2">Voice Messages</h3>
+                    <p class="opacity-80">Send personalized voice thank yous</p>
+                </div>
+                
+                <div class="text-center text-white p-6 bg-white/10 rounded-xl hover:bg-white/20 transition-colors">
+                    <div class="w-16 h-16 bg-green-500 rounded-full flex items-center justify-center mx-auto mb-4">
+                        <i class="fas fa-share text-2xl"></i>
+                    </div>
+                    <h3 class="text-xl font-semibold mb-2">Social Sharing</h3>
+                    <p class="opacity-80">Share across multiple platforms</p>
+                </div>
+                
+                <div class="text-center text-white p-6 bg-white/10 rounded-xl hover:bg-white/20 transition-colors">
+                    <div class="w-16 h-16 bg-purple-500 rounded-full flex items-center justify-center mx-auto mb-4">
+                        <i class="fas fa-code text-2xl"></i>
+                    </div>
+                    <h3 class="text-xl font-semibold mb-2">API Access</h3>
+                    <p class="opacity-80">Integrate with your applications</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- GitHub Integration Section -->
+    <section class="py-20 px-4">
+        <div class="max-w-6xl mx-auto">
+            <div class="bg-gray-900 rounded-2xl p-8 md:p-12 text-white">
+                <div class="flex items-center mb-8">
+                    <i class="fab fa-github text-4xl mr-4 text-purple-400"></i>
+                    <h2 class="text-3xl font-bold">GitHub Integration</h2>
+                </div>
+                
+                <div class="grid md:grid-cols-2 gap-8">
+                    <div>
+                        <h3 class="text-xl font-semibold mb-4">Connect Your Repositories</h3>
+                        <p class="opacity-80 mb-6">
+                            Automatically thank contributors, track commits, and integrate gratitude into your development workflow.
+                        </p>
+                        <button onclick="connectGithub()" class="bg-purple-600 hover:bg-purple-700 px-6 py-3 rounded-lg transition-colors">
+                            Connect GitHub
+                        </button>
+                    </div>
+                    
+                    <div class="bg-gray-800 rounded-xl p-6">
+                        <h4 class="text-lg font-semibold mb-4">Features:</h4>
+                        <ul class="space-y-2">
+                            <li class="flex items-center">
+                                <i class="fas fa-check text-green-400 mr-2"></i>
+                                Automatic contributor recognition
+                            </li>
+                            <li class="flex items-center">
+                                <i class="fas fa-check text-green-400 mr-2"></i>
+                                Commit-based thank you messages
+                            </li>
+                            <li class="flex items-center">
+                                <i class="fas fa-check text-green-400 mr-2"></i>
+                                Repository analytics
+                            </li>
+                            <li class="flex items-center">
+                                <i class="fas fa-check text-green-400 mr-2"></i>
+                                GitHub Actions integration
+                            </li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Login Modal -->
+    <div id="loginModal" class="fixed inset-0 bg-black/50 flex items-center justify-center z-50 hidden">
+        <div class="bg-white rounded-2xl p-8 w-full max-w-md modal">
+            <div class="flex justify-between items-center mb-6">
+                <h2 class="text-2xl font-bold text-gray-800">Welcome Back</h2>
+                <button onclick="hideModal('loginModal')" class="text-gray-400 hover:text-gray-600">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            
+            <form id="loginForm" class="space-y-4">
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-1">Email</label>
+                    <input type="email" required class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-pink-500 focus:border-transparent">
+                </div>
+                
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-1">Password</label>
+                    <input type="password" required class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-pink-500 focus:border-transparent">
+                </div>
+                
+                <div class="flex items-center justify-between">
+                    <label class="flex items-center">
+                        <input type="checkbox" class="rounded text-pink-500">
+                        <span class="ml-2 text-sm text-gray-600">Remember me</span>
+                    </label>
+                    <a href="#" class="text-sm text-pink-600 hover:text-pink-700">Forgot password?</a>
+                </div>
+                
+                <button type="submit" class="w-full btn-glow text-white py-3 rounded-lg font-semibold">
+                    Login
+                </button>
+            </form>
+            
+            <div class="text-center mt-6">
+                <p class="text-gray-600">Don't have an account? 
+                    <a href="#" onclick="switchToSignup()" class="text-pink-600 hover:text-pink-700 font-semibold">Sign up</a>
+                </p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Signup Modal -->
+    <div id="signupModal" class="fixed inset-0 bg-black/50 flex items-center justify-center z-50 hidden">
+        <div class="bg-white rounded-2xl p-8 w-full max-w-md modal">
+            <div class="flex justify-between items-center mb-6">
+                <h2 class="text-2xl font-bold text-gray-800">Create Account</h2>
+                <button onclick="hideModal('signupModal')" class="text-gray-400 hover:text-gray-600">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            
+            <form id="signupForm" class="space-y-4">
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-1">Full Name</label>
+                    <input type="text" required class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-pink-500 focus:border-transparent">
+                </div>
+                
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-1">Email</label>
+                    <input type="email" required class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-pink-500 focus:border-transparent">
+                </div>
+                
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-1">Password</label>
+                    <input type="password" required class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-pink-500 focus:border-transparent">
+                </div>
+                
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-1">Confirm Password</label>
+                    <input type="password" required class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-pink-500 focus:border-transparent">
+                </div>
+                
+                <div class="flex items-center">
+                    <input type="checkbox" required class="rounded text-pink-500">
+                    <span class="ml-2 text-sm text-gray-600">I agree to the terms and conditions</span>
+                </div>
+                
+                <button type="submit" class="w-full btn-glow text-white py-3 rounded-lg font-semibold">
+                    Create Account
+                </button>
+            </form>
+            
+            <div class="text-center mt-6">
+                <p class="text-gray-600">Already have an account? 
+                    <a href="#" onclick="switchToLogin()" class="text-pink-600 hover:text-pink-700 font-semibold">Login</a>
+                </p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Thank You Banner -->
+    <div id="thankYouBanner" class="fixed top-4 right-4 bg-green-500 text-white px-6 py-3 rounded-lg shadow-lg transform translate-x-full transition-transform z-50">
+        <div class="flex items-center">
+            <i class="fas fa-check-circle mr-2"></i>
+            <span>Thank you for your submission!</span>
+        </div>
+    </div>
+
+    <!-- Audio Elements -->
+    <audio id="thankYouSound" src="https://assets.mixkit.co/sfx/preview/mixkit-cartoon-voice-thank-you-455.mp3"></audio>
+    <audio id="notificationSound" src="https://assets.mixkit.co/sfx/preview/mixkit-correct-answer-tone-2870.mp3"></audio>
+
+    <script>
+        // Spark background effect
+        function createSparks() {
+            const container = document.getElementById('spark-container');
+            for (let i = 0; i < 50; i++) {
+                const spark = document.createElement('div');
+                spark.className = 'spark';
+                spark.style.left = Math.random() * 100 + 'vw';
+                spark.style.top = Math.random() * 100 + 'vh';
+                spark.style.setProperty('--tx', (Math.random() - 0.5) * 200 + 'px');
+                spark.style.setProperty('--ty', (Math.random() - 0.5) * 200 + 'px');
+                spark.style.animationDelay = Math.random() * 2 + 's';
+                container.appendChild(spark);
+            }
+        }
+
+        // Modal functions
+        function showLoginModal() {
+            hideModal('signupModal');
+            document.getElementById('loginModal').classList.remove('hidden');
+            playNotificationSound();
+        }
+
+        function showSignupModal() {
+            hideModal('loginModal');
+            document.getElementById('signupModal').classList.remove('hidden');
+            playNotificationSound();
+        }
+
+        function hideModal(modalId) {
+            document.getElementById(modalId).classList.add('hidden');
+        }
+
+        function switchToSignup() {
+            hideModal('loginModal');
+            showSignupModal();
+        }
+
+        function switchToLogin() {
+            hideModal('signupModal');
+            showLoginModal();
+        }
+
+        // Form submission
+        document.getElementById('loginForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            hideModal('loginModal');
+            showThankYouBanner();
+        });
+
+        document.getElementById('signupFo
